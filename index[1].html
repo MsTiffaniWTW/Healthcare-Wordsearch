@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Healthcare Word Search</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f8ff;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    #puzzle {
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: repeat(15, 30px);
+      grid-gap: 2px;
+    }
+    .cell {
+      width: 30px;
+      height: 30px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      text-transform: uppercase;
+      font-size: 16px;
+      line-height: 30px;
+      cursor: pointer;
+    }
+    #word-list {
+      margin-top: 20px;
+    }
+    .found {
+      text-decoration: line-through;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>Healthcare Word Search</h1>
+  <div id="puzzle"></div>
+  <div id="word-list">
+    <h3>Find These Words:</h3>
+    <ul id="words"></ul>
+  </div>
+
+  <script>
+    const words = [
+      "PHYSICIANS", "DOCTORS", "HOSPITALS", "CLINICS", "CHIROPRACTORS",
+      "DENTISTS", "ORTHODONTISTS", "OPTOMETRISTS", "PHARMACIES",
+      "PSYCHOTHERAPISTS", "NURSES", "PSYCHOLOGISTS", "MASSAGE",
+      "THERAPISTS", "AUDIOLOGISTS"
+    ];
+
+    const gridSize = 15;
+    const puzzle = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+
+    function placeWord(word) {
+      let placed = false;
+      while (!placed) {
+        const dir = Math.floor(Math.random() * 2); // 0: horizontal, 1: vertical
+        const row = Math.floor(Math.random() * gridSize);
+        const col = Math.floor(Math.random() * gridSize);
+
+        if (dir === 0 && col + word.length <= gridSize) {
+          let fits = true;
+          for (let i = 0; i < word.length; i++) {
+            if (puzzle[row][col + i] !== '' && puzzle[row][col + i] !== word[i]) {
+              fits = false;
+              break;
+            }
+          }
+          if (fits) {
+            for (let i = 0; i < word.length; i++) {
+              puzzle[row][col + i] = word[i];
+            }
+            placed = true;
+          }
+        } else if (dir === 1 && row + word.length <= gridSize) {
+          let fits = true;
+          for (let i = 0; i < word.length; i++) {
+            if (puzzle[row + i][col] !== '' && puzzle[row + i][col] !== word[i]) {
+              fits = false;
+              break;
+            }
+          }
+          if (fits) {
+            for (let i = 0; i < word.length; i++) {
+              puzzle[row + i][col] = word[i];
+            }
+            placed = true;
+          }
+        }
+      }
+    }
+
+    words.forEach(placeWord);
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        if (puzzle[r][c] === '') {
+          puzzle[r][c] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+        }
+      }
+    }
+
+    const puzzleDiv = document.getElementById('puzzle');
+    puzzle.forEach(row => {
+      row.forEach(letter => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = letter;
+        puzzleDiv.appendChild(cell);
+      });
+    });
+
+    const wordList = document.getElementById('words');
+    words.forEach(word => {
+      const li = document.createElement('li');
+      li.textContent = word;
+      wordList.appendChild(li);
+    });
+  </script>
+</body>
+</html>
